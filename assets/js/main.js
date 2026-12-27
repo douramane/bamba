@@ -30,11 +30,19 @@
     }
   });
 
-  /* Sticky header state */
+  /* Sticky header state — stays transparent over the immersive walk-in hero */
   const header = document.querySelector(".site-header");
+  const walkinSpacer = document.getElementById("walkin");
   const onScroll = () => {
     if (!header) return;
-    header.classList.toggle("scrolled", window.scrollY > 40);
+    let solid;
+    if (walkinSpacer && walkinSpacer.offsetParent !== null) {
+      // Turn solid exactly when the walk-in ride hands off to the page content.
+      solid = window.scrollY > walkinSpacer.offsetTop + walkinSpacer.offsetHeight - window.innerHeight - 40;
+    } else {
+      solid = window.scrollY > 40;
+    }
+    header.classList.toggle("scrolled", solid);
   };
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -150,6 +158,101 @@
       if (ok) ok.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }
+
+  /* ---- Walk-in cinematic hero (scroll-driven ride) ---- */
+  (function () {
+    const stage = document.getElementById("wiStage");
+    const walk = document.getElementById("walkin");
+    if (!stage || !walk) return;
+
+    const layers = Array.prototype.slice.call(stage.querySelectorAll(".wi-layer"));
+    const copies = Array.prototype.slice.call(stage.querySelectorAll(".wi-copy"));
+    const dots = Array.prototype.slice.call(stage.querySelectorAll(".wi-dot"));
+    const numEl = stage.querySelector(".wi-num");
+    const nameEl = stage.querySelector(".wi-name");
+    const progEl = stage.querySelector(".wi-prog i");
+    const cueEl = stage.querySelector(".wi-cue");
+    const N = layers.length;
+    const names = ["Conakry, Guinée", "Le chantier", "L'ouvrage livré", "Sur la route", "L'entrepôt", "Parlons-en"];
+    const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function renderStatic() {
+      layers.forEach((l, k) => { l.style.opacity = k === 0 ? "1" : "0"; l.style.visibility = k === 0 ? "visible" : "hidden"; });
+      copies.forEach((c, k) => { c.style.opacity = k === 0 ? "1" : "0"; c.classList.toggle("on", k === 0); c.style.visibility = k === 0 ? "visible" : "hidden"; });
+      dots.forEach((d, k) => d.classList.toggle("on", k === 0));
+      if (numEl) numEl.textContent = "01";
+      if (nameEl) nameEl.textContent = names[0];
+      if (progEl) progEl.style.width = "0%";
+    }
+
+    if (reduce) {
+      stage.classList.add("wi-reduced");
+      walk.style.display = "none";
+      renderStatic();
+      window.dispatchEvent(new Event("scroll")); // recompute header for the new layout
+      return;
+    }
+
+    let target = 0, cur = 0, raf = null, lastIdx = -1;
+
+    function measure() {
+      const dist = walk.offsetHeight - window.innerHeight;
+      return { start: walk.offsetTop, dist: dist > 0 ? dist : 1 };
+    }
+    let M = measure();
+
+    function loop() { if (!raf) raf = requestAnimationFrame(step); }
+    function step() {
+      raf = null;
+      cur += (target - cur) * 0.12;
+      if (Math.abs(target - cur) < 0.0004) cur = target; else loop();
+      render(cur);
+    }
+
+    function render(p) {
+      const t = clamp(p / 0.92, 0, 1) * (N - 1); // last stop reached at p=0.92 (short rest after)
+      for (let k = 0; k < N; k++) {
+        const d = Math.abs(t - k);
+        const op = clamp(1 - d, 0, 1);
+        const sc = 1.06 + 0.14 * clamp((t - (k - 1)) / 2, 0, 1); // continuous push-in 1.06 -> 1.20
+        const ty = (t - k) * 1.4; // subtle vertical drift (%)
+        const L = layers[k];
+        L.style.opacity = op.toFixed(3);
+        L.style.transform = "scale(" + sc.toFixed(3) + ") translateY(" + ty.toFixed(2) + "%)";
+        L.style.visibility = op <= 0.002 ? "hidden" : "visible";
+
+        const cop = clamp(1.5 - d * 2.4, 0, 1); // copy is crisp near its stop, fades faster than the image
+        const C = copies[k];
+        C.style.opacity = cop.toFixed(3);
+        C.style.transform = "translateY(" + ((1 - cop) * 16).toFixed(1) + "px)";
+        C.classList.toggle("on", cop > 0.6);
+        C.style.visibility = cop <= 0.002 ? "hidden" : "visible";
+
+        if (dots[k]) dots[k].classList.toggle("on", Math.round(t) === k);
+      }
+      const idx = clamp(Math.round(t), 0, N - 1);
+      if (idx !== lastIdx) {
+        lastIdx = idx;
+        if (numEl) numEl.textContent = ("0" + (idx + 1)).slice(-2);
+        if (nameEl) nameEl.textContent = names[idx];
+      }
+      if (progEl) progEl.style.width = (p * 100).toFixed(2) + "%";
+      if (cueEl) cueEl.classList.toggle("hide", p > 0.03);
+    }
+
+    function onWiScroll() {
+      const sc = window.scrollY - M.start;
+      target = clamp(sc / M.dist, 0, 1);
+      stage.classList.toggle("wi-done", window.scrollY > M.start + M.dist + 4);
+      loop();
+    }
+
+    window.addEventListener("scroll", onWiScroll, { passive: true });
+    window.addEventListener("resize", () => { M = measure(); onWiScroll(); });
+    render(0);
+    onWiScroll();
+  })();
 
   /* Footer year */
   const y = document.getElementById("year");

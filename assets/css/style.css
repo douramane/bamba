@@ -512,3 +512,88 @@ section { position: relative; }
   * { animation: none !important; transition: none !important; }
   [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* ============================================================
+   WALK-IN cinematic hero (scroll-driven ride)
+   ============================================================ */
+.wi-stage {
+  position: fixed; inset: 0; z-index: 1; overflow: hidden; color: #fff;
+  background: linear-gradient(160deg, var(--navy-900) 0%, #0a1d31 55%, #08182a 100%);
+  transition: opacity .5s var(--ease);
+}
+.wi-stage.wi-done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.wi-layer {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  opacity: 0; transform: scale(1.06);
+  will-change: opacity, transform; backface-visibility: hidden;
+}
+.wi-layer.l0 { opacity: 1; background-color: #0b2138; }
+.wi-layer.l1 { background-color: #1a4a75; }
+.wi-layer.l2 { background-color: #2a6394; }
+.wi-layer.l3 { background-color: #123454; }
+.wi-layer.l4 { background-color: #1f5e7a; }
+.wi-layer.l5 { background-color: #3a2a12; }
+
+.wi-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(6,16,28,.55) 0%, rgba(6,16,28,.12) 26%, rgba(6,16,28,.18) 62%, rgba(6,16,28,.86) 100%),
+    radial-gradient(1100px 620px at 50% 46%, transparent 55%, rgba(6,16,28,.45) 100%);
+}
+
+.wi-ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.wi-copies { position: absolute; inset: 0; display: grid; place-items: center; padding: 96px var(--gutter) 128px; }
+.wi-copy { grid-area: 1 / 1; width: 100%; max-width: 920px; text-align: center; opacity: 0; will-change: opacity, transform; }
+.wi-copy .eyebrow { margin-bottom: 4px; }
+.wi-copy h1, .wi-copy .wi-big {
+  color: #fff; font-family: var(--ff-head); font-weight: 800;
+  font-size: clamp(2.8rem, 7.4vw, 6rem); line-height: .96; letter-spacing: 0;
+  text-transform: uppercase; margin: 20px 0 0;
+}
+.wi-copy .accent { background: linear-gradient(120deg, var(--gold-400), var(--gold-600)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wi-copy .wi-lead { font-size: clamp(1.02rem, 1.7vw, 1.26rem); color: rgba(233,240,247,.86); max-width: 48ch; margin: 22px auto 0; }
+.wi-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 32px; pointer-events: none; }
+.wi-copy.on .wi-actions { pointer-events: auto; }
+
+/* Progress rail (right) */
+.wi-rail { position: absolute; right: clamp(16px, 3vw, 48px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 15px; }
+.wi-dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.34); transition: background .4s var(--ease), box-shadow .4s var(--ease), transform .4s var(--ease); }
+.wi-dot.on { background: var(--gold-500); transform: scale(1.15); box-shadow: 0 0 0 5px rgba(199,154,84,.22); }
+.wi-word { writing-mode: vertical-rl; text-orientation: mixed; margin-top: 10px; font-family: var(--ff-head); font-weight: 600; font-size: .7rem; letter-spacing: .34em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+
+/* Stop counter (bottom-left) */
+.wi-counter { position: absolute; left: var(--gutter); bottom: 42px; display: flex; align-items: flex-end; gap: 12px; font-family: var(--ff-head); line-height: 1; }
+.wi-num { font-size: clamp(2.4rem, 5vw, 3.4rem); font-weight: 800; color: #fff; }
+.wi-of { font-size: 1rem; font-weight: 600; color: rgba(255,255,255,.55); margin-bottom: 6px; }
+.wi-name { font-size: .92rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-400); margin-bottom: 7px; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.22); }
+
+/* Scroll cue */
+.wi-cue { position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; color: rgba(255,255,255,.62); font-family: var(--ff-head); font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; transition: opacity .4s var(--ease); }
+.wi-cue.hide { opacity: 0; }
+.wi-cue .line { width: 1px; height: 40px; background: linear-gradient(var(--gold-500), transparent); animation: drop 1.8s infinite; }
+
+/* Bottom progress bar */
+.wi-prog { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: rgba(255,255,255,.12); }
+.wi-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold-600), var(--gold-400)); }
+
+/* Scroll spacer that drives the ride (navy behind, so the stage fade-out is seamless) */
+.walkin { position: relative; height: 620vh; background: var(--navy-900); }
+
+/* Reduced-motion / fallback: static first scene, no long scroll, no ride UI */
+.wi-stage.wi-reduced { position: relative; height: 100vh; }
+.wi-reduced .wi-rail, .wi-reduced .wi-cue, .wi-reduced .wi-counter, .wi-reduced .wi-prog { display: none; }
+
+@media (max-width: 780px) {
+  .wi-rail { display: none; }
+  .wi-copies { padding: 110px 20px 120px; }
+  .wi-counter { left: 18px; bottom: 30px; gap: 9px; }
+  .wi-name { font-size: .8rem; }
+  .wi-cue { bottom: 46px; }
+  .walkin { height: 540vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .walkin { height: 100vh; }
+  .wi-layer { transform: none !important; }
+}

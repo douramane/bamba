@@ -60,6 +60,27 @@ Services/À propos utilisent de vraies photographies (contexte BTP & logistique)
 Noms utilisés : `hero`, `construction`, `logistique`, `frigo`, `entrepot`,
 `projet-immeuble`, `projet-terrassement`, `projet-materiaux`, `equipe`.
 
+## Hero immersif « walk-in »
+
+La page d'accueil s'ouvre sur un **hero cinématique piloté au scroll** : défiler
+fait avancer le visiteur à travers 6 scènes (Conakry → chantier → ouvrage livré →
+flotte → entrepôt → appel à l'action), avec fondu enchaîné, zoom progressif,
+compteur d'étape et barre de progression. Le reste de la page défile ensuite
+normalement.
+
+- Construit à partir du skill open-source **walk-in** (MotionSites, MIT),
+  adapté en version **images** (sans vidéo) : `.wi-stage` dans `index.html`,
+  styles `.wi-*` dans `style.css`, moteur dans `main.js`.
+- Les 6 scènes réutilisent les photos existantes (`hero`, `construction`,
+  `projet-immeuble`, `logistique`, `entrepot`, `equipe`) via le même mécanisme
+  local → CDN. Tant qu'une photo n'est pas chargée, une teinte de la charte
+  s'affiche (jamais d'écran noir).
+- **Accessibilité** : avec `prefers-reduced-motion`, le hero devient une scène
+  fixe (pas de défilement long, pas d'animation).
+- **Évolution possible** : passer à une vraie vidéo « walk-in » (travelling
+  continu décodé image par image). Cela nécessite de générer les clips de vol
+  entre chaque scène — voir `.claude/skills/walk-in/references/media.md`.
+
 ## Personnalisation
 
 - **Couleurs & typographie** : variables CSS en haut de `assets/css/style.css` (`:root`).

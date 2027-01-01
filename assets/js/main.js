@@ -159,42 +159,102 @@
     });
   }
 
-  /* ---- Walk-in cinematic hero (scroll-driven ride) ---- */
+  /* ---- Walk-in cinematic hero (scroll-scrubbed film, frame sequence) ---- */
   (function () {
     const stage = document.getElementById("wiStage");
     const walk = document.getElementById("walkin");
-    if (!stage || !walk) return;
+    const canvas = document.getElementById("wiCanvas");
+    if (!stage || !walk || !canvas) return;
 
-    const layers = Array.prototype.slice.call(stage.querySelectorAll(".wi-layer"));
     const copies = Array.prototype.slice.call(stage.querySelectorAll(".wi-copy"));
     const dots = Array.prototype.slice.call(stage.querySelectorAll(".wi-dot"));
     const numEl = stage.querySelector(".wi-num");
     const nameEl = stage.querySelector(".wi-name");
     const progEl = stage.querySelector(".wi-prog i");
     const cueEl = stage.querySelector(".wi-cue");
-    const N = layers.length;
     const names = ["Le terrain", "Le gros œuvre", "Les finitions", "Livré clé en main"];
+    const stops = [0.12, 0.40, 0.66, 0.92]; // scroll progress where each stage reads clearest
+    const N = stops.length;
+    const WIN = 0.17;                        // copy fade half-window
+    const FRAMES = 80;                       // decoded film frames in assets/video/frames/
+    const frameUrl = (i) => "assets/video/frames/f_" + ("00" + i).slice(-3) + ".jpg";
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    function renderStatic() {
-      layers.forEach((l, k) => { l.style.opacity = k === 0 ? "1" : "0"; l.style.visibility = k === 0 ? "visible" : "hidden"; });
-      copies.forEach((c, k) => { c.style.opacity = k === 0 ? "1" : "0"; c.classList.toggle("on", k === 0); c.style.visibility = k === 0 ? "visible" : "hidden"; });
-      dots.forEach((d, k) => d.classList.toggle("on", k === 0));
-      if (numEl) numEl.textContent = "01";
-      if (nameEl) nameEl.textContent = names[0];
-      if (progEl) progEl.style.width = "0%";
+    let lastBest = -1;
+    function renderCopies(p) {
+      let best = 0, bd = 9;
+      for (let k = 0; k < N; k++) { const d = Math.abs(p - stops[k]); if (d < bd) { bd = d; best = k; } }
+      for (let k = 0; k < N; k++) {
+        const op = clamp(1 - Math.abs(p - stops[k]) / WIN, 0, 1);
+        const C = copies[k];
+        if (C) {
+          C.style.opacity = op.toFixed(3);
+          C.style.transform = "translateY(" + ((1 - op) * 16).toFixed(1) + "px)";
+          C.classList.toggle("on", op > 0.6);
+          C.style.visibility = op <= 0.002 ? "hidden" : "visible";
+        }
+        if (dots[k]) dots[k].classList.toggle("on", k === best);
+      }
+      if (best !== lastBest) {
+        lastBest = best;
+        if (numEl) numEl.textContent = ("0" + (best + 1)).slice(-2);
+        if (nameEl) nameEl.textContent = names[best];
+      }
+      if (progEl) progEl.style.width = (p * 100).toFixed(2) + "%";
+      if (cueEl) cueEl.classList.toggle("hide", p > 0.03);
     }
 
     if (reduce) {
       stage.classList.add("wi-reduced");
       walk.style.display = "none";
-      renderStatic();
+      renderCopies(0);
       window.dispatchEvent(new Event("scroll")); // recompute header for the new layout
       return;
     }
 
-    let target = 0, cur = 0, raf = null, lastIdx = -1;
+    let target = 0, cur = 0, raf = null;
+
+    /* Canvas + frame decoding */
+    const ctx = canvas.getContext("2d");
+    const imgs = new Array(FRAMES);
+    let cw = 0, ch = 0, drawnKey = -1, firstReady = false;
+
+    function sizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = stage.clientWidth; ch = stage.clientHeight;
+      canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
+      canvas.style.width = cw + "px"; canvas.style.height = ch + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawnKey = -1;
+    }
+    function drawCover(img, alpha) {
+      const iw = img.naturalWidth, ih = img.naturalHeight; if (!iw || !ih) return;
+      const s = Math.max(cw / iw, ch / ih), w = iw * s, h = ih * s;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    }
+    function drawFrame(p) {
+      const f = clamp(p, 0, 1) * (FRAMES - 1);
+      const i0 = Math.floor(f), i1 = Math.min(i0 + 1, FRAMES - 1), frac = f - i0;
+      const key = i0 * 100 + Math.round(frac * 20);
+      if (key === drawnKey) return;
+      const a = imgs[i0]; if (!a || !a.complete || !a.naturalWidth) return;
+      drawnKey = key;
+      ctx.globalAlpha = 1; ctx.clearRect(0, 0, cw, ch);
+      drawCover(a, 1);
+      const b = imgs[i1];
+      if (b && b.complete && b.naturalWidth && frac > 0.001) drawCover(b, frac);
+      ctx.globalAlpha = 1;
+    }
+    function markReady() { if (!firstReady) { firstReady = true; canvas.classList.add("ready"); } }
+    function loadFrame(i) {
+      const im = new Image(); im.decoding = "async";
+      im.onload = function () { if (i === 0) { sizeCanvas(); drawFrame(cur); markReady(); } };
+      im.src = frameUrl(i + 1);
+      imgs[i] = im;
+    }
+    for (let i = 0; i < FRAMES; i++) loadFrame(i);
 
     function measure() {
       const dist = walk.offsetHeight - window.innerHeight;
@@ -205,42 +265,11 @@
     function loop() { if (!raf) raf = requestAnimationFrame(step); }
     function step() {
       raf = null;
-      cur += (target - cur) * 0.12;
-      if (Math.abs(target - cur) < 0.0004) cur = target; else loop();
-      render(cur);
+      cur += (target - cur) * 0.10;
+      if (Math.abs(target - cur) < 0.0005) cur = target; else loop();
+      drawFrame(cur);
+      renderCopies(cur);
     }
-
-    function render(p) {
-      const t = clamp(p / 0.92, 0, 1) * (N - 1); // last stop reached at p=0.92 (short rest after)
-      for (let k = 0; k < N; k++) {
-        const d = Math.abs(t - k);
-        const op = clamp(1 - d, 0, 1);
-        const sc = 1.06 + 0.14 * clamp((t - (k - 1)) / 2, 0, 1); // continuous push-in 1.06 -> 1.20
-        const ty = (t - k) * 1.4; // subtle vertical drift (%)
-        const L = layers[k];
-        L.style.opacity = op.toFixed(3);
-        L.style.transform = "scale(" + sc.toFixed(3) + ") translateY(" + ty.toFixed(2) + "%)";
-        L.style.visibility = op <= 0.002 ? "hidden" : "visible";
-
-        const cop = clamp(1.5 - d * 2.4, 0, 1); // copy is crisp near its stop, fades faster than the image
-        const C = copies[k];
-        C.style.opacity = cop.toFixed(3);
-        C.style.transform = "translateY(" + ((1 - cop) * 16).toFixed(1) + "px)";
-        C.classList.toggle("on", cop > 0.6);
-        C.style.visibility = cop <= 0.002 ? "hidden" : "visible";
-
-        if (dots[k]) dots[k].classList.toggle("on", Math.round(t) === k);
-      }
-      const idx = clamp(Math.round(t), 0, N - 1);
-      if (idx !== lastIdx) {
-        lastIdx = idx;
-        if (numEl) numEl.textContent = ("0" + (idx + 1)).slice(-2);
-        if (nameEl) nameEl.textContent = names[idx];
-      }
-      if (progEl) progEl.style.width = (p * 100).toFixed(2) + "%";
-      if (cueEl) cueEl.classList.toggle("hide", p > 0.03);
-    }
-
     function onWiScroll() {
       const sc = window.scrollY - M.start;
       target = clamp(sc / M.dist, 0, 1);
@@ -249,8 +278,9 @@
     }
 
     window.addEventListener("scroll", onWiScroll, { passive: true });
-    window.addEventListener("resize", () => { M = measure(); onWiScroll(); });
-    render(0);
+    window.addEventListener("resize", function () { M = measure(); sizeCanvas(); drawFrame(cur); onWiScroll(); });
+    sizeCanvas();
+    renderCopies(0);
     onWiScroll();
   })();
 

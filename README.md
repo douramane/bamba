@@ -62,30 +62,40 @@ Noms utilisés : `hero`, `construction`, `logistique`, `frigo`, `entrepot`,
 
 ## Hero immersif « walk-in »
 
-La page d'accueil s'ouvre sur un **hero cinématique piloté au scroll** qui
-raconte les **4 étapes d'un chantier**, du terrain à la remise des clés :
+La page d'accueil s'ouvre sur un **vrai film cinématique défilé au scroll**
+(travelling continu décodé image par image) qui raconte les **4 étapes d'un
+chantier**, du terrain à la remise des clés :
 
-1. **Début** — terrassement / VRD (`assets/img/photos/projet-terrassement.png`)
-2. **Brique** — gros œuvre, maçonnerie (`assets/img/photos/construction.png`)
-3. **Finition** — bâtiment en finitions (`assets/img/hero/finition.jpg`)
+1. **Début** — terrassement / VRD
+2. **Brique** — gros œuvre, maçonnerie
+3. **Finition** — bâtiment en finitions
 4. **Livré** — ouvrage moderne livré clé en main + appel à l'action
-   (`assets/img/hero/livre.jpg`)
 
-Défiler fait avancer d'une étape à l'autre avec fondu enchaîné, zoom progressif,
-compteur (01/04) et barre de progression. Le reste de la page défile ensuite
-normalement.
+Le scroll pilote l'avancement du film (travelling + zoom), avec fondus enchaînés,
+textes par étape, compteur (01/04), rail et barre de progression. Le reste de la
+page défile ensuite normalement.
 
-- Construit à partir du skill open-source **walk-in** (MotionSites, MIT),
-  adapté en version **images** (sans vidéo) : `.wi-stage` dans `index.html`,
-  styles `.wi-*` dans `style.css`, moteur dans `main.js`.
-- Les 4 scènes utilisent des **images locales** (photos de chantier du site +
-  photos de bâtiments fournies par le client). Pour changer une étape, remplacez
-  le fichier correspondant ci-dessus (format paysage conseillé).
+- Construit à partir du skill open-source **walk-in** (MotionSites, MIT) :
+  `.wi-stage` (poster + `<canvas>`) dans `index.html`, styles `.wi-*` dans
+  `style.css`, moteur dans `main.js`.
+- **Technique** : le film est décodé en **80 images** (`assets/video/frames/`)
+  dessinées sur un `<canvas>` — deux images fondues selon la position exacte du
+  scroll. Aucune dépendance, fonctionne dans tous les navigateurs ; un poster
+  (`assets/video/chantier-poster.jpg`) s'affiche le temps du chargement.
+- **Régénérer le film** : éditez les 4 images sources (photos de chantier du
+  site + images fournies par le client) puis lancez&nbsp;:
+
+  ```bash
+  bash build-hero-film.sh     # nécessite ffmpeg
+  ```
+
+  (sources et réglages en tête du script ; si le nombre d'images change,
+  ajustez `FRAMES` dans `main.js`).
 - **Accessibilité** : avec `prefers-reduced-motion`, le hero devient une scène
-  fixe (pas de défilement long, pas d'animation).
-- **Évolution possible** : passer à une vraie vidéo « walk-in » (travelling
-  continu décodé image par image). Cela nécessite de générer les clips de vol
-  entre chaque étape — voir `.claude/skills/walk-in/references/media.md`.
+  fixe (poster, pas de défilement long, pas d'animation).
+- **Évolution possible** : remplacer le film par de vraies prises de vue d'un
+  chantier, ou par des clips générés (IA) — voir
+  `.claude/skills/walk-in/references/media.md`.
 
 ## Personnalisation
 

@@ -523,17 +523,14 @@ section { position: relative; }
 }
 .wi-stage.wi-done { opacity: 0; visibility: hidden; pointer-events: none; }
 
-.wi-layer {
-  position: absolute; inset: 0;
-  background-size: cover; background-position: center; background-repeat: no-repeat;
-  opacity: 0; transform: scale(1.06);
-  will-change: opacity, transform; backface-visibility: hidden;
+/* Scroll-scrubbed film (the 4 construction stages: terrain → brique → finition → livré) */
+.wi-poster, .wi-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center; backface-visibility: hidden;
 }
-/* The 4 construction stages — all local images (début → brique → finition → livré) */
-.wi-layer.l0 { opacity: 1; background-color: #5a3a22; background-image: url(../img/photos/projet-terrassement.png); }
-.wi-layer.l1 { background-color: #8a857c; background-image: url(../img/photos/construction.png); }
-.wi-layer.l2 { background-color: #b9986a; background-image: url(../img/hero/finition.jpg); }
-.wi-layer.l3 { background-color: #1b232d; background-image: url(../img/hero/livre.jpg); }
+.wi-poster { z-index: 0; }
+.wi-canvas { z-index: 0; opacity: 0; background: #10253c; transition: opacity .6s var(--ease); display: block; }
+.wi-canvas.ready { opacity: 1; }
 
 .wi-shade {
   position: absolute; inset: 0; pointer-events: none;
@@ -594,5 +591,5 @@ section { position: relative; }
 }
 @media (prefers-reduced-motion: reduce) {
   .walkin { height: 100vh; }
-  .wi-layer { transform: none !important; }
+  .wi-canvas { display: none; }
 }

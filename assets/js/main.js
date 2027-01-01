@@ -173,7 +173,7 @@
     const progEl = stage.querySelector(".wi-prog i");
     const cueEl = stage.querySelector(".wi-cue");
     const N = layers.length;
-    const names = ["Conakry, Guinée", "Le chantier", "L'ouvrage livré", "Sur la route", "L'entrepôt", "Parlons-en"];
+    const names = ["Le terrain", "Le gros œuvre", "Les finitions", "Livré clé en main"];
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

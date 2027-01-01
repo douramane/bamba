@@ -44,16 +44,16 @@ python3 -m http.server 8000
 Le site est **photo-led** : hero, pôles, galerie de réalisations et pages
 Services/À propos utilisent de vraies photographies (contexte BTP & logistique).
 
-- Les images s'affichent automatiquement : le site tente d'abord un fichier
-  **local** (`assets/img/photos/<nom>.png`), puis bascule sur le **CDN** si le
-  fichier n'est pas encore présent.
-- Pour **auto-héberger** les photos (recommandé en production), lancez une fois :
+- Les photos sont **auto-hébergées** dans le dépôt (`assets/img/photos/*.png`),
+  elles s'affichent donc partout, y compris hors-ligne. Le chargeur tente
+  d'abord le fichier local puis bascule sur le **CDN** en secours.
+- Pour re-télécharger les photos depuis le CDN (si besoin) :
 
   ```bash
   bash download-assets.sh
   ```
 
-  Les images seront téléchargées dans `assets/img/photos/` ; committez-les.
+  Les images atterrissent dans `assets/img/photos/` ; committez-les.
 - Pour remplacer une photo par la vôtre, déposez simplement un fichier PNG du
   même nom dans `assets/img/photos/` (ex. `hero.png`, `logistique.png`).
 
@@ -62,24 +62,30 @@ Noms utilisés : `hero`, `construction`, `logistique`, `frigo`, `entrepot`,
 
 ## Hero immersif « walk-in »
 
-La page d'accueil s'ouvre sur un **hero cinématique piloté au scroll** : défiler
-fait avancer le visiteur à travers 6 scènes (Conakry → chantier → ouvrage livré →
-flotte → entrepôt → appel à l'action), avec fondu enchaîné, zoom progressif,
-compteur d'étape et barre de progression. Le reste de la page défile ensuite
+La page d'accueil s'ouvre sur un **hero cinématique piloté au scroll** qui
+raconte les **4 étapes d'un chantier**, du terrain à la remise des clés :
+
+1. **Début** — terrassement / VRD (`assets/img/photos/projet-terrassement.png`)
+2. **Brique** — gros œuvre, maçonnerie (`assets/img/photos/construction.png`)
+3. **Finition** — bâtiment en finitions (`assets/img/hero/finition.jpg`)
+4. **Livré** — ouvrage moderne livré clé en main + appel à l'action
+   (`assets/img/hero/livre.jpg`)
+
+Défiler fait avancer d'une étape à l'autre avec fondu enchaîné, zoom progressif,
+compteur (01/04) et barre de progression. Le reste de la page défile ensuite
 normalement.
 
 - Construit à partir du skill open-source **walk-in** (MotionSites, MIT),
   adapté en version **images** (sans vidéo) : `.wi-stage` dans `index.html`,
   styles `.wi-*` dans `style.css`, moteur dans `main.js`.
-- Les 6 scènes réutilisent les photos existantes (`hero`, `construction`,
-  `projet-immeuble`, `logistique`, `entrepot`, `equipe`) via le même mécanisme
-  local → CDN. Tant qu'une photo n'est pas chargée, une teinte de la charte
-  s'affiche (jamais d'écran noir).
+- Les 4 scènes utilisent des **images locales** (photos de chantier du site +
+  photos de bâtiments fournies par le client). Pour changer une étape, remplacez
+  le fichier correspondant ci-dessus (format paysage conseillé).
 - **Accessibilité** : avec `prefers-reduced-motion`, le hero devient une scène
   fixe (pas de défilement long, pas d'animation).
 - **Évolution possible** : passer à une vraie vidéo « walk-in » (travelling
   continu décodé image par image). Cela nécessite de générer les clips de vol
-  entre chaque scène — voir `.claude/skills/walk-in/references/media.md`.
+  entre chaque étape — voir `.claude/skills/walk-in/references/media.md`.
 
 ## Personnalisation
 

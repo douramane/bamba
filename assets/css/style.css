@@ -529,18 +529,17 @@ section { position: relative; }
   opacity: 0; transform: scale(1.06);
   will-change: opacity, transform; backface-visibility: hidden;
 }
-.wi-layer.l0 { opacity: 1; background-color: #0b2138; }
-.wi-layer.l1 { background-color: #1a4a75; }
-.wi-layer.l2 { background-color: #2a6394; }
-.wi-layer.l3 { background-color: #123454; }
-.wi-layer.l4 { background-color: #1f5e7a; }
-.wi-layer.l5 { background-color: #3a2a12; }
+/* The 4 construction stages — all local images (début → brique → finition → livré) */
+.wi-layer.l0 { opacity: 1; background-color: #5a3a22; background-image: url(../img/photos/projet-terrassement.png); }
+.wi-layer.l1 { background-color: #8a857c; background-image: url(../img/photos/construction.png); }
+.wi-layer.l2 { background-color: #b9986a; background-image: url(../img/hero/finition.jpg); }
+.wi-layer.l3 { background-color: #1b232d; background-image: url(../img/hero/livre.jpg); }
 
 .wi-shade {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(6,16,28,.55) 0%, rgba(6,16,28,.12) 26%, rgba(6,16,28,.18) 62%, rgba(6,16,28,.86) 100%),
-    radial-gradient(1100px 620px at 50% 46%, transparent 55%, rgba(6,16,28,.45) 100%);
+    linear-gradient(180deg, rgba(8,20,34,.64) 0%, rgba(8,20,34,.30) 22%, rgba(8,20,34,.34) 56%, rgba(8,20,34,.90) 100%),
+    radial-gradient(1200px 760px at 50% 48%, rgba(8,20,34,.40) 0%, rgba(8,20,34,.14) 42%, rgba(8,20,34,.62) 100%);
 }
 
 .wi-ui { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
@@ -579,7 +578,7 @@ section { position: relative; }
 .wi-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold-600), var(--gold-400)); }
 
 /* Scroll spacer that drives the ride (navy behind, so the stage fade-out is seamless) */
-.walkin { position: relative; height: 620vh; background: var(--navy-900); }
+.walkin { position: relative; height: 480vh; background: var(--navy-900); }
 
 /* Reduced-motion / fallback: static first scene, no long scroll, no ride UI */
 .wi-stage.wi-reduced { position: relative; height: 100vh; }
@@ -591,7 +590,7 @@ section { position: relative; }
   .wi-counter { left: 18px; bottom: 30px; gap: 9px; }
   .wi-name { font-size: .8rem; }
   .wi-cue { bottom: 46px; }
-  .walkin { height: 540vh; }
+  .walkin { height: 420vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .walkin { height: 100vh; }
